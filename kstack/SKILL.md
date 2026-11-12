@@ -49,7 +49,9 @@ the bar, and then the report says what shipping would still need.
 - Choose the simplest design that meets the requirements. Reuse existing code
   before adding an abstraction, option, or dependency.
 - Write readable, idiomatic code: clear names, plain control flow, small
-  functions, and comments only for non-obvious reasons.
+  functions, and comments only for non-obvious reasons. Put separate state
+  changes on separate lines and expand control-flow bodies instead of packing
+  them into one line, including in prototypes and throwaways.
 - Change only what the task requires, but finish it: update the callers, tests,
   configuration, and docs the change affects. Report unrelated issues instead
   of fixing them.
@@ -62,7 +64,8 @@ the bar, and then the report says what shipping would still need.
   as done.
 - Run required project checks and exercise the changed behavior, including
   relevant failure paths. Rerun affected checks after the last edit, keeping
-  each exit status visible, then reread the final code for clarity.
+  each exit status visible, then reread the final code and expand compressed
+  logic before reporting completion.
 
 ## Design
 
