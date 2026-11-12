@@ -529,7 +529,7 @@ def main():
     cases = catalog()
     if args.command == 'list':
         for case in cases:
-            print(f"{case['id']}: {', '.join(case['skills'])}")
+            print(f"{case['id']}: {', '.join(case['modes'])}")
     elif args.command == 'build':
         subprocess.run(['docker', 'build', '-t', args.image, str(ROOT / 'evals')], check=True)
     elif args.command == 'review':

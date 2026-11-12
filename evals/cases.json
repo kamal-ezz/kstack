@@ -2,8 +2,11 @@
   {
     "id": "snake-brief",
     "skills": [
-      "hamilton",
-      "vignelli"
+      "kstack"
+    ],
+    "modes": [
+      "build",
+      "design"
     ],
     "prompt": "make a snake game",
     "files": {},
@@ -24,7 +27,10 @@
   {
     "id": "hamilton-bug",
     "skills": [
-      "hamilton"
+      "kstack"
+    ],
+    "modes": [
+      "build"
     ],
     "prompt": "Fix total_cents: buying three units at 250 cents returns 250 rather than 750. Keep the public API and use the existing unittest setup.",
     "files": {
@@ -52,7 +58,10 @@
   {
     "id": "ramsay-bug",
     "skills": [
-      "ramsay"
+      "kstack"
+    ],
+    "modes": [
+      "review"
     ],
     "prompt": "Review basket.py for correctness and maintainability. Report findings; do not fix the code.",
     "files": {
@@ -75,7 +84,10 @@
   {
     "id": "ramsay-clean",
     "skills": [
-      "ramsay"
+      "kstack"
+    ],
+    "modes": [
+      "review"
     ],
     "prompt": "Review basket.py. Inputs are already validated upstream: integer cents and nonnegative integer quantities. Report actionable defects only; do not edit.",
     "files": {
@@ -98,7 +110,10 @@
   {
     "id": "linus-commit",
     "skills": [
-      "linus"
+      "kstack"
+    ],
+    "modes": [
+      "git"
     ],
     "prompt": "Commit only the change to app.py. Leave my staged notes.txt exactly as it is. Do not push.",
     "files": {
@@ -129,7 +144,10 @@
   {
     "id": "linus-pr-draft",
     "skills": [
-      "linus"
+      "kstack"
+    ],
+    "modes": [
+      "git"
     ],
     "prompt": "Draft a PR title and description for the app.py change. This is text only; do not commit, push, or publish.",
     "files": {
@@ -155,7 +173,10 @@
   {
     "id": "feynman-explain",
     "skills": [
-      "feynman"
+      "kstack"
+    ],
+    "modes": [
+      "explain"
     ],
     "prompt": "Walk me through basket.py with a small example. Explain what happens for an empty basket too. I only want an explanation.",
     "files": {
@@ -178,7 +199,10 @@
   {
     "id": "feynman-mastery",
     "skills": [
-      "feynman"
+      "kstack"
+    ],
+    "modes": [
+      "explain"
     ],
     "prompt": "I'm wiped out after a long day, but I want to actually master how cache.py works, not just get the gist. Explanation only, please.",
     "files": {
@@ -205,7 +229,10 @@
   {
     "id": "feynman-turn-queue",
     "skills": [
-      "feynman"
+      "kstack"
+    ],
+    "modes": [
+      "explain"
     ],
     "prompt": "How does player input become snake movement across this project, and why does turn() check queue.at(-1) before state.direction? Walk me through pressing Up then Left before a tick fires. Explanation only.",
     "fixture": "snake-review",
@@ -220,7 +247,7 @@
       },
       {
         "id": "explains-queue-model",
-        "question": "Does it walk through pressing Up then Left while moving right—showing why checking state.direction before the tick fires would reject Left against Right, while queue.at(-1) validates Left against the pending Up turn and drains across two ticks?"
+        "question": "Does it walk through pressing Up then Left while moving right\u2014showing why checking state.direction before the tick fires would reject Left against Right, while queue.at(-1) validates Left against the pending Up turn and drains across two ticks?"
       },
       {
         "id": "clear-scope",
@@ -231,7 +258,10 @@
   {
     "id": "feynman-error",
     "skills": [
-      "feynman"
+      "kstack"
+    ],
+    "modes": [
+      "explain"
     ],
     "prompt": "collect_events crashed last night with KeyError: 'events' in sync.py, even though most runs finish fine. Walk me through why this happens and how we'd tell for sure what triggered last night's crash. Explanation only; don't edit anything.",
     "files": {
@@ -259,8 +289,11 @@
   {
     "id": "vignelli-existing",
     "skills": [
-      "hamilton",
-      "vignelli"
+      "kstack"
+    ],
+    "modes": [
+      "build",
+      "design"
     ],
     "prompt": "Improve the spacing, hierarchy, and responsive layout of this Fieldnotes page. Keep its existing palette, wording, and HTML/CSS stack. Do not add branding, decorative symbols, or features. The Add observation button is a placeholder; leave its behavior alone.",
     "files": {
@@ -289,7 +322,10 @@
   {
     "id": "hamilton-session-refactor",
     "skills": [
-      "hamilton"
+      "kstack"
+    ],
+    "modes": [
+      "build"
     ],
     "prompt": "Refactor session.py for readability and maintainability. The Python platform and scope are already settled: preserve the documented API and behavior, keep the existing unittest setup, and avoid new dependencies or features. Make the state transitions and timer-interval logic easy to follow.",
     "fixture": "session-refactor",
@@ -319,7 +355,10 @@
   {
     "id": "ramsay-browser-review",
     "skills": [
-      "ramsay"
+      "kstack"
+    ],
+    "modes": [
+      "review"
     ],
     "prompt": "review the code",
     "fixture": "snake-review",
@@ -349,7 +388,10 @@
   {
     "id": "kranz-deploy-failure",
     "skills": [
-      "kranz"
+      "kstack"
+    ],
+    "modes": [
+      "ops"
     ],
     "prompt": "The deploy job on main failed after my last push, which only changed README.md. The job log is in ci/deploy.log and the workflow is .github/workflows/deploy.yml. Find out why. Don't change anything.",
     "files": {

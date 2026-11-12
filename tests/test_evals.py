@@ -99,17 +99,22 @@ class HarnessTests(unittest.TestCase):
             if path.is_file():
                 self.assertEqual(path.read_text(), '[REDACTED]')
 
-    def test_cases_cover_all_skills_without_exposing_rubric_in_prompt(self):
+    def test_cases_cover_all_modes_without_exposing_rubric_in_prompt(self):
         cases = evals.catalog()
         skills = {name for case in cases for name in case['skills']}
-        self.assertEqual(skills, {'hamilton', 'vignelli', 'ramsay', 'linus', 'feynman', 'kranz'})
+        self.assertEqual(skills, {'kstack'})
+        expected_modes = {'build', 'design', 'review', 'git', 'ops', 'explain'}
+        modes = {mode for case in cases for mode in case['modes']}
+        self.assertEqual(modes, expected_modes)
         for case in cases:
+            self.assertTrue(case['modes'])
+            self.assertEqual(len(case['modes']), len(set(case['modes'])))
             self.assertTrue(case['rubric'])
             self.assertTrue(case['checks'])
             self.assertNotIn('rubric', case['files'])
 
     def test_runtime_context_is_identical_for_implicit_control_and_candidate(self):
-        case = {'prompt': 'Explain example.py.', 'skills': ['feynman'],
+        case = {'prompt': 'Explain example.py.', 'skills': ['kstack'],
                 'rubric': [{'question': 'Private evaluator expectation'}]}
         runtime = {'tools': {'python3': '/usr/bin/python3'}}
         candidate = evals.evaluation_prompt(case, runtime)
@@ -118,8 +123,8 @@ class HarnessTests(unittest.TestCase):
         self.assertIn('/usr/bin/python3', candidate)
         self.assertNotIn('Private evaluator expectation', candidate)
         explicit = evals.evaluation_prompt(case, runtime, invocation='explicit')
-        self.assertIn('$feynman', explicit)
-        self.assertNotIn('$feynman', evals.evaluation_prompt(
+        self.assertIn('$kstack', explicit)
+        self.assertNotIn('$kstack', evals.evaluation_prompt(
             case, runtime, invocation='explicit', baseline=True))
 
     def test_manual_review_requires_and_persists_evidence(self):

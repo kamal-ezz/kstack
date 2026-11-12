@@ -1,4 +1,4 @@
-Vignelli is adapted from Anthropic's frontend-design skill.
+The Design section of this skill is adapted from Anthropic's frontend-design skill.
 Source: https://github.com/anthropics/skills/blob/41bbe19d1a1a7eaab5e7bb9050a417e5c6cffc8f/skills/frontend-design/SKILL.md
 Upstream license: Apache License 2.0 (see LICENSE.txt).
 
@@ -9,3 +9,4 @@ accessibility, theming, and performance targets.
 Further modifications: visual direction now follows resolution of consequential product decisions.
 Renamed from Davinci; implementation-skill references now point to Hamilton.
 Added explicit type scale, spacing scale, and layout grid guidance.
+Merged into the combined kstack skill; the adapted material is its Design section.

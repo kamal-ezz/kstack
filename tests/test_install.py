@@ -65,8 +65,8 @@ class InstallerTests(unittest.TestCase):
             for skill in SKILLS:
                 self.assertTrue((destination / skill).is_symlink())
                 self.assertEqual((destination / skill).resolve(), COLLECTION / skill)
-            self.assertEqual((destination / 'vignelli/LICENSE.txt').read_bytes(),
-                             (COLLECTION / 'vignelli/LICENSE.txt').read_bytes())
+            self.assertEqual((destination / 'kstack/LICENSE.txt').read_bytes(),
+                             (COLLECTION / 'kstack/LICENSE.txt').read_bytes())
         result = self.run_installer()
         self.assertEqual(result.returncode, 0, result.stderr)
         for client in ('codex', 'claude'):
@@ -79,31 +79,45 @@ class InstallerTests(unittest.TestCase):
         self.env['CLAUDE_CONFIG_DIR'] = str(self.root / 'custom claude')
         result = self.run_installer('--target', 'codex')
         self.assertEqual(result.returncode, 0, result.stderr)
-        self.assertTrue((self.root / 'custom codex/skills/hamilton').is_symlink())
+        self.assertTrue((self.root / 'custom codex/skills/kstack').is_symlink())
         self.assertFalse((self.root / 'custom claude').exists())
         result = self.run_installer('--target', 'claude')
         self.assertEqual(result.returncode, 0, result.stderr)
-        self.assertTrue((self.root / 'custom claude/skills/hamilton').is_symlink())
+        self.assertTrue((self.root / 'custom claude/skills/kstack').is_symlink())
 
     def test_backs_up_copies_wrong_links_and_broken_links(self):
         self.client('codex')
-        skills = self.root / '.codex/skills'
-        (skills / 'hamilton').mkdir(parents=True)
-        (skills / 'hamilton/local.txt').write_text('old copy')
         outside = self.root / 'original skill'
         outside.mkdir()
         (outside / 'keep.txt').write_text('keep')
-        (skills / 'linus').symlink_to(outside, target_is_directory=True)
-        (skills / 'vignelli').symlink_to(self.root / 'missing')
-        result = self.run_installer()
-        self.assertEqual(result.returncode, 0, result.stderr)
-        backups = self.root / '.codex/skill-backups'
-        self.assertEqual(next(backups.glob('*/hamilton/local.txt')).read_text(), 'old copy')
-        self.assertTrue(next(backups.glob('*/linus')).is_symlink())
-        self.assertTrue(next(backups.glob('*/vignelli')).is_symlink())
+
+        def place_copy(destination):
+            destination.mkdir()
+            (destination / 'local.txt').write_text('old copy')
+
+        def place_wrong_link(destination):
+            destination.symlink_to(outside, target_is_directory=True)
+
+        def place_broken_link(destination):
+            destination.symlink_to(self.root / 'missing')
+
+        # The collection has one skill, so each case gets its own Codex home.
+        for place in (place_copy, place_wrong_link, place_broken_link):
+            with self.subTest(place.__name__):
+                home = self.root / place.__name__
+                installed = home / 'skills/kstack'
+                installed.parent.mkdir(parents=True)
+                place(installed)
+                self.env['CODEX_HOME'] = str(home)
+                result = self.run_installer()
+                self.assertEqual(result.returncode, 0, result.stderr)
+                backup = next((home / 'skill-backups').glob('*/kstack'))
+                if place is place_copy:
+                    self.assertEqual((backup / 'local.txt').read_text(), 'old copy')
+                else:
+                    self.assertTrue(backup.is_symlink())
+                self.assertEqual(installed.resolve(), COLLECTION / 'kstack')
         self.assertEqual((outside / 'keep.txt').read_text(), 'keep')
-        for skill in ('hamilton', 'linus', 'vignelli'):
-            self.assertEqual((skills / skill).resolve(), COLLECTION / skill)
 
     def test_source_edits_are_visible_without_rerunning(self):
         source = self.root / 'source/sample'

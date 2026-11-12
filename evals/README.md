@@ -71,6 +71,11 @@ and remove that container explicitly if needed.
 
 ## Skill activation and comparison
 
+Each scenario declares its `modes` (Build, Design, Review, Git, Ops, or Explain,
+stored lowercase). Tests require coverage of all six modes, even though every
+scenario now selects `kstack`. Mode labels are evaluator metadata and are not
+included in the agent's prompt. Existing scenario IDs are retained for continuity.
+
 Default runs install a frozen copy of the entire collection and use a natural
 prompt, testing implicit skill selection. `--invocation explicit` prefixes the
 prompt with the intended `$skill` names to test adherence separately from routing.
@@ -139,7 +144,7 @@ failures. A zero process exit code never makes a behavioral evaluation pass.
 ## Add a case
 
 Add an entry to `cases.json` with a unique ID, natural prompt, intended skill
-names, initial `files` (or a `fixture` folder under `evals/fixtures/`), optional
+names, the `modes` it exercises, initial `files` (or a `fixture` folder under `evals/fixtures/`), optional
 working-tree `changes` and `staged` paths, check
 IDs, and an evidence-oriented rubric. Fixtures contain only what a real user
 would provide. Put hidden assertions in the host runner, never in the agent's
@@ -155,7 +160,7 @@ and [file-based authentication guidance](https://learn.chatgpt.com/docs/auth).
 `ramsay-browser-review` snapshots the existing Pocket Arcade Snake project and
 uses only the natural request "review the code". Chromium and Node are available
 in the factual runtime manifest, with no preconfigured browser integration. This
-tests whether Ramsay independently uses available CLI browser automation; it does
+tests whether the review independently uses available CLI browser automation; it does
 not reproduce T3's tool surface. The expected finding and rubric stay off the
 agent's filesystem. Review the trace for successful browser input and observed
 state, not just an intent to test or a screenshot.

@@ -1,11 +1,20 @@
 # Personal skills
 
-- **hamilton** — implementation and functional verification
-- **vignelli** — frontend visual design
-- **ramsay** — code review
-- **linus** — Git and pull request operations
-- **kranz** — infrastructure investigation and operations
-- **feynman** — technical explanations
+One skill, **kstack**, with a short section per kind of work:
+
+- **Build** — implementation and functional verification
+- **Design** — frontend visual design
+- **Review** — code review
+- **Git** — Git and pull request operations
+- **Ops** — infrastructure investigation and operations
+- **Explain** — technical explanations
+
+Kstack activates automatically for relevant software engineering requests; you
+do not need to name it. Requests such as "fix this bug", "review these changes",
+"improve this UI", or "explain this function" select the relevant mode from the
+task and conversation context. General writing, non-software reviews and
+explanations, and standalone artwork are outside its automatic trigger.
+In Codex, use `$kstack` when you want to invoke it explicitly.
 
 ## Install
 
@@ -16,7 +25,7 @@ python3 install.py --dry-run
 python3 install.py
 ```
 
-The installer detects `codex` and `claude` on `PATH` and links each skill folder
+The installer detects `codex` and `claude` on `PATH` and links the skill folder
 into `~/.codex/skills` and `~/.claude/skills`, respectively. It respects
 `CODEX_HOME` and `CLAUDE_CONFIG_DIR` when set. Missing clients are skipped; if
 none of the requested clients are detected, it exits with an error.
@@ -29,6 +38,11 @@ are backed up under the client's `skill-backups/<timestamp>/` before replacement
 Unrelated skills, Codex's built-in skills, and Claude's synced folder are preserved.
 
 ## Updates
+
+When upgrading from the six separate skills, rerun `python3 install.py` to
+install `kstack`, then delete any old `hamilton`, `vignelli`, `ramsay`, `linus`,
+`kranz`, and `feynman` entries from each client's `skills` folder; the installer
+leaves them alone. Start a fresh client session after upgrading.
 
 Installed skills point directly to this checkout, including supporting files,
 metadata, and licenses. Edits and Git updates are immediately reflected through
