@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Link this collection's skills into installed Codex and Claude Code clients."""
+"""Link the kstack skill into Codex, Claude Code, Pi, and Antigravity."""
 
 import argparse
 from datetime import datetime, timezone
@@ -10,35 +10,56 @@ import sys
 import tempfile
 
 
+SKILL_NAME = "kstack"
+
+# Skills that kstack replaced, including names they had earlier in this
+# repository's history. Installed copies of these are removed.
+LEGACY_SKILLS = (
+    "boom", "chimp", "davinci", "feynman", "hamilton", "kranz",
+    "linus", "poshanka", "ramsay", "ritchie", "vignelli",
+)
+
+# client: (executables, root override variable, default root under $HOME)
 CLIENTS = {
-    "codex": ("CODEX_HOME", ".codex"),
-    "claude": ("CLAUDE_CONFIG_DIR", ".claude"),
+    "codex": (("codex",), "CODEX_HOME", ".codex"),
+    "claude": (("claude",), "CLAUDE_CONFIG_DIR", ".claude"),
+    "pi": (("pi",), "PI_CODING_AGENT_DIR", ".pi/agent"),
+    "antigravity": (("antigravity", "agy"), None, ".gemini/config"),
 }
 
 
+def backup_path(root, name):
+    stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S%fZ")
+    backup = root / "skill-backups" / stamp / name
+    backup.parent.mkdir(parents=True, exist_ok=True)
+    return backup
+
+
 def install_skill(source, root, dry_run=False):
-    destination = root / "skills" / source.name
+    skills = root / "skills"
+    destination = skills / SKILL_NAME
     if destination.is_symlink() and destination.resolve() == source:
         print(f"  Already linked: {destination}")
         return
-    if destination.resolve() == source:
-        raise OSError(f"Refusing to replace the source directory: {destination}")
+    if not destination.is_symlink() and destination.exists() and destination.resolve() == source:
+        print(f"  Already installed: {destination}")
+        return
+    if skills.exists() and source.is_relative_to(skills.resolve()):
+        raise OSError(f"Refusing to install from inside {skills}: {source}")
     exists = destination.exists() or destination.is_symlink()
     if dry_run:
         action = "Replace (with backup)" if exists else "Link"
         print(f"  {action}: {destination} -> {source}")
         return
 
-    destination.parent.mkdir(parents=True, exist_ok=True)
+    skills.mkdir(parents=True, exist_ok=True)
     backup = None
     # Verify link creation works before moving an existing installation.
     with tempfile.TemporaryDirectory(prefix=".skill-install-", dir=root) as staging:
-        staged = Path(staging) / source.name
+        staged = Path(staging) / SKILL_NAME
         staged.symlink_to(source, target_is_directory=True)
         if exists:
-            stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S%fZ")
-            backup = root / "skill-backups" / stamp / source.name
-            backup.parent.mkdir(parents=True, exist_ok=True)
+            backup = backup_path(root, SKILL_NAME)
             destination.rename(backup)
         try:
             staged.rename(destination)
@@ -51,6 +72,45 @@ def install_skill(source, root, dry_run=False):
         print(f"    Previous installation: {backup}")
 
 
+def remove_legacy_skills(source, root, dry_run=False):
+    """Unlink old skill symlinks; move old skill directories to a backup."""
+    for name in LEGACY_SKILLS:
+        path = root / "skills" / name
+        if path.is_symlink():
+            if dry_run:
+                print(f"  Remove old link: {path}")
+            else:
+                path.unlink()
+                print(f"  Removed old link: {path}")
+        elif path.exists():
+            if source.is_relative_to(path.resolve()):
+                raise OSError(f"Refusing to move the source directory: {path}")
+            if dry_run:
+                print(f"  Remove old skill (with backup): {path}")
+            else:
+                backup = backup_path(root, name)
+                path.rename(backup)
+                print(f"  Removed old skill: {path}")
+                print(f"    Backup: {backup}")
+
+
+def client_root(variable, default):
+    configured = os.environ.get(variable) if variable else None
+    return Path(configured).expanduser().absolute() if configured else Path.home() / default
+
+
+def detect(executables, root):
+    """Return how a client was found, or None when it is not installed."""
+    for name in executables:
+        found = shutil.which(name)
+        if found:
+            return found
+    # Desktop apps may not put a launcher on PATH; their config folder counts.
+    if root.is_dir():
+        return str(root)
+    return None
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
@@ -58,31 +118,26 @@ def main():
         help="Client to install into (default: all detected clients)",
     )
     parser.add_argument(
-        "--dry-run", action="store_true", help="Show planned links without writing files",
+        "--dry-run", action="store_true", help="Show planned changes without writing files",
     )
     args = parser.parse_args()
-    collection = Path(__file__).resolve().parent
-    skills = sorted(
-        path for path in collection.iterdir()
-        if path.is_dir() and not path.is_symlink() and (path / "SKILL.md").is_file()
-    )
-    if not skills:
-        parser.error(f"No skills found in {collection}")
+    source = Path(__file__).resolve().parent
+    if not (source / "SKILL.md").is_file():
+        parser.error(f"No SKILL.md found in {source}")
 
     detected = 0
-    for client, (variable, default) in CLIENTS.items():
+    for client, (executables, variable, default) in CLIENTS.items():
         if args.target not in ("all", client):
             continue
-        executable = shutil.which(client)
-        if executable is None:
-            print(f"Skipping {client}: executable not found on PATH.")
+        root = client_root(variable, default)
+        found = detect(executables, root)
+        if found is None:
+            print(f"Skipping {client}: not found on PATH or at {root}.")
             continue
         detected += 1
-        configured = os.environ.get(variable)
-        root = Path(configured).expanduser().absolute() if configured else Path.home() / default
-        print(f"{client}: {executable}")
-        for skill in skills:
-            install_skill(skill, root, args.dry_run)
+        print(f"{client}: {found}")
+        install_skill(source, root, args.dry_run)
+        remove_legacy_skills(source, root, args.dry_run)
 
     if not detected:
         print("No requested clients detected. Install them or add their executables to PATH.", file=sys.stderr)

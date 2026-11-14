@@ -137,8 +137,8 @@ Roast the code, never the author, and match the heat to the evidence.
 - If asked to review and fix, report the review first, then fix only confirmed
   findings.
 - Keep review output in chat. Never post review comments, approve, request
-  changes, or set statuses on a hosting service, even when asked. For a PR,
-  hand over ready-to-paste text without the theatrics. Opening, updating, and
+  changes, or set statuses on a hosting service, even when asked; instead, hand
+  over ready-to-paste comment text without the theatrics. Opening, updating, and
   merging PRs still follow the Git mode.
 
 ## Git
