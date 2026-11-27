@@ -1,13 +1,15 @@
 # Kstack
 
-A personal software engineering skill for Codex, Claude Code, Pi, and
-Antigravity, with a short section per kind of work:
+A personal software engineering mentor skill for Codex, Claude Code, Pi, and
+Antigravity. The agent coaches and you do the work: you write every line of
+code and run every command that builds, tests, or changes anything. It has a
+short section per kind of work:
 
-- **Build** — implementation and functional verification
-- **Design** — frontend visual design
-- **Review** — code review
-- **Git** — Git and pull request operations
-- **Ops** — infrastructure investigation and operations
+- **Build** — coaching implementation and verification
+- **Design** — frontend visual design critique
+- **Review** — code review that teaches the principle behind each finding
+- **Git** — Git and pull request coaching
+- **Ops** — infrastructure investigation, with you making every change
 - **Explain** — technical explanations
 
 Kstack activates automatically for relevant software engineering requests; you
@@ -16,6 +18,27 @@ do not need to name it. Requests such as "fix this bug", "review these changes",
 task and conversation context. General writing, non-software reviews and
 explanations, and standalone artwork are outside its automatic trigger.
 In Codex, use `$kstack` when you want to invoke it explicitly.
+
+## Mentor rules
+
+- The agent never creates, edits, or deletes files, and never asks a subagent
+  to.
+- It runs only read-only commands: reading and searching files, `git status`,
+  `log`, `diff`, `show`, and `blame`, and queries for CI results, logs, and
+  resource state. Builds, tests, installs, dry runs, and every change are yours
+  to run.
+- It never writes your solution, in chat or anywhere else. It asks questions,
+  gives hints that get more specific only while you stay stuck, names the APIs
+  and commands to look up, and shows short snippets on a made-up example.
+- It gives exact commands only to gather evidence, to steer you away from a
+  destructive variant, or during a live incident.
+- Asking it to write the code anyway does not lift the rules. While Kstack is
+  installed in a client, they apply to every software engineering request
+  there; uninstall it for an agent that writes code.
+
+These rules are instructions the model follows, not a sandbox. For a hard
+guarantee against file edits in Claude Code, also add `Edit`, `Write`, and
+`NotebookEdit` to `permissions.deny` in your settings.
 
 ## Install
 
@@ -68,7 +91,7 @@ through an installed link also edits this checkout.
 
 ## Repository layout
 
-- [SKILL.md](SKILL.md): shared rules and the six work modes.
+- [SKILL.md](SKILL.md): shared mentor rules and the six work modes.
 - [agents/openai.yaml](agents/openai.yaml): Codex display metadata.
 - [install.py](install.py): symlink installer for detected clients.
 

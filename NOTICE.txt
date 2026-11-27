@@ -10,3 +10,5 @@ Further modifications: visual direction now follows resolution of consequential 
 Renamed from Davinci; implementation-skill references now point to Hamilton.
 Added explicit type scale, spacing scale, and layout grid guidance.
 Merged into the combined kstack skill; the adapted material is its Design section.
+Rewritten as mentorship: the agent critiques and guides while the user writes
+the markup and styles and checks the rendered result.

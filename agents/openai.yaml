@@ -1,3 +1,3 @@
 interface:
   display_name: "Kstack"
-  short_description: "Build, design, review, ship, operate, and explain"
+  short_description: "Mentors you through code; you write and run it"
