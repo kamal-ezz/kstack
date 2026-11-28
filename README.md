@@ -1,13 +1,15 @@
 # Kstack
 
-A personal software engineering skill for Codex, Claude Code, Pi, and
-Antigravity, with a short section per kind of work:
+A personal software engineering mentor skill for Codex, Claude Code, Pi, and
+Antigravity. The agent coaches you through engineering decisions and can
+create project assets, write documentation, and handle repetitive edits you
+delegate. It has a short section per kind of work:
 
-- **Build** — implementation and functional verification
-- **Design** — frontend visual design
-- **Review** — code review
-- **Git** — Git and pull request operations
-- **Ops** — infrastructure investigation and operations
+- **Build** — coaching implementation and verification
+- **Design** — frontend visual design critique
+- **Review** — code review that teaches the principle behind each finding
+- **Git** — Git and pull request coaching
+- **Ops** — infrastructure investigation, with you making every change
 - **Explain** — technical explanations
 
 Kstack activates automatically for relevant software engineering requests; you
@@ -16,6 +18,26 @@ do not need to name it. Requests such as "fix this bug", "review these changes",
 task and conversation context. General writing, non-software reviews and
 explanations, and standalone artwork are outside its automatic trigger.
 In Codex, use `$kstack` when you want to invoke it explicitly.
+
+## Mentor rules
+
+- During ordinary coaching, it inspects the project and leaves implementation
+  and execution to you.
+- It can create or edit requested docs and project assets, including SVGs,
+  Mermaid diagrams, illustrations, and other media.
+- It can carry out repetitive code changes you delegate, following an
+  existing or agreed pattern and running relevant local checks.
+- When your familiarity is unclear, it explains the basics and traces one
+  real path through your code before guiding you through the task. If you
+  already know the basics or ask to skip ahead, it goes straight to the issue.
+- It can suggest a short, project-specific snippet in chat when you ask for
+  an example or when code would clarify one point. You put the solution together.
+- During coaching, it gives exact commands to gather evidence, to steer you
+  away from a destructive variant, or during a live incident.
+- You handle Git changes, deployments, and writes to external services.
+
+These rules guide the agent. Your client's tool permissions also apply to
+requested artifacts and delegated edits.
 
 ## Install
 
@@ -68,7 +90,7 @@ through an installed link also edits this checkout.
 
 ## Repository layout
 
-- [SKILL.md](SKILL.md): shared rules and the six work modes.
+- [SKILL.md](SKILL.md): shared mentor rules and the six work modes.
 - [agents/openai.yaml](agents/openai.yaml): Codex display metadata.
 - [install.py](install.py): symlink installer for detected clients.
 
